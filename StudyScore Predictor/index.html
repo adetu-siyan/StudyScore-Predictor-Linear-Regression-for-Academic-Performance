@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Score Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md mx-4">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Test Score Predictor</h1>
+            <p class="text-gray-500 mt-2">Enter the number of hours studied to predict the test score.</p>
+        </div>
+
+        <!-- Input section -->
+        <div>
+            <label for="study-hours" class="block text-sm font-medium text-gray-700 mb-2">Study Hours</label>
+            <input type="number" id="study-hours" placeholder="e.g., 5.5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out">
+            <p id="error-message" class="text-red-500 text-sm mt-1 h-4"></p>
+        </div>
+
+        <!-- Button to trigger prediction -->
+        <button id="predict-btn" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out mt-4">
+            Predict Score
+        </button>
+
+        <!-- Result display area -->
+        <div id="result" class="text-center mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200 hidden">
+            <p class="text-gray-600">Predicted Test Score:</p>
+            <p id="score" class="text-5xl font-bold text-blue-600"></p>
+        </div>
+        
+        <!-- Model Information -->
+        <div class="text-center mt-6 text-xs text-gray-400">
+            <p>Model based on a linear regression analysis.</p>
+            <p>Coefficient: 4.7086 | Intercept: 53.9606</p>
+        </div>
+    </div>
+
+    <script>
+        const studyHoursInput = document.getElementById('study-hours');
+        const predictBtn = document.getElementById('predict-btn');
+        const resultDiv = document.getElementById('result');
+        const scoreP = document.getElementById('score');
+        const errorMessage = document.getElementById('error-message');
+
+        // Linear regression model parameters from your notebook
+        const coefficient = 4.70858922;
+        const intercept = 53.96061976;
+
+        function predictScore() {
+            const hours = parseFloat(studyHoursInput.value);
+            
+            // Clear previous error message
+            errorMessage.textContent = '';
+
+            // Input validation
+            if (isNaN(hours) || hours < 0) {
+                errorMessage.textContent = 'Please enter a valid number of hours.';
+                resultDiv.classList.add('hidden');
+                return;
+            }
+
+            // Calculate the predicted score
+            let predictedScore = (coefficient * hours) + intercept;
+            
+            // Cap the score at 100
+            if (predictedScore > 100) {
+                predictedScore = 100;
+            }
+
+            // Display the result
+            scoreP.textContent = predictedScore.toFixed(1); // Show score with one decimal place
+            resultDiv.classList.remove('hidden');
+        }
+
+        // Event Listeners
+        predictBtn.addEventListener('click', predictScore);
+
+        // Allow pressing Enter to predict
+        studyHoursInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                predictScore();
+            }
+        });
+
+    </script>
+</body>
+</html>
